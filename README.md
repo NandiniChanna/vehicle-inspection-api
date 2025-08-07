@@ -1,48 +1,50 @@
-Vehicle Damage Inspection System
+# Vehicle Damage Inspection System
 
-A modular Flask + MySQL backend system that simulates a vehicle damage inspection workflow.  
-This project was built for the **Junior Backend Engineer assignment at Inspektlabs**.
+A modular Flask + MySQL backend system that simulates a complete vehicle damage inspection workflow.  
+This project was developed as part of the **Junior Backend Engineer assignment at Inspektlabs**.
 
 ---
 
-Tech Stack
+## Tech Stack
 
 - Python 3.8+
-- Flask (REST API)
+- Flask (REST API framework)
 - MySQL
-- SQLAlchemy ORM
-- JWT Authentication
+- SQLAlchemy (ORM)
+- JWT for authentication
 - bcrypt for password hashing
-- Logging (per request + errors)
-- curl / Postman for API testing
+- Logging (API request and error logging)
+- curl / Postman (for API testing)
 
 ---
 
-Local Setup Instructions
+## Local Setup Instructions
 
-1. Clone the Repo
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/your-username/vehicle-inspection-api.git
 cd vehicle-inspection-api
+```
 
-2. Create Virtual Environment
-bash
-Copy
-Edit
+### 2. Create a Virtual Environment
+
+```bash
 python3 -m venv venv
 source venv/bin/activate
+```
 
-3. Install Dependencies
-bash
-Copy
-Edit
+### 3. Install Dependencies
+
+```bash
 pip install -r requirements.txt
+```
 
-4. Start MySQL and Create Database
-sql
-Copy
-Edit
+### 4. Set Up MySQL and Create the Database
+
+Start your MySQL server and run the following:
+
+```sql
 CREATE DATABASE inspection_db;
 
 CREATE USER 'inspection_user'@'localhost' IDENTIFIED BY 'securepass123';
@@ -67,94 +69,125 @@ CREATE TABLE inspections (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (inspected_by) REFERENCES users(id)
 );
+```
 
-5. Configure Database in config.py
-Make sure this is set in config.py:
+### 5. Configure the Database
 
-python
-Copy
-Edit
+In `config.py`, make sure the following is set:
+
+```python
 SQLALCHEMY_DATABASE_URI = 'mysql+mysqlconnector://inspection_user:securepass123@localhost/inspection_db'
+```
 
-6. Run the Application
-bash
-Copy
-Edit
+### 6. Run the Application
+
+```bash
 python run.py
-The app will run at:
+```
+
+The application will be available at:  
 http://127.0.0.1:5000
 
-Authentication
-Register - POST /signup
-json
-Copy
-Edit
-{
-  "username": "testuser",
-  "password": "testpass"
-}
-Login - POST /login
-json
-Copy
-Edit
-{
-  "username": "testuser",
-  "password": "testpass"
-}
-Response:
+---
 
-json
-Copy
-Edit
+## Authentication
+
+### Register
+
+**POST** `/signup`
+
+```json
+{
+  "username": "testuser",
+  "password": "testpass"
+}
+```
+
+### Login
+
+**POST** `/login`
+
+```json
+{
+  "username": "testuser",
+  "password": "testpass"
+}
+```
+
+**Response:**
+
+```json
 {
   "access_token": "your-jwt-token"
 }
-Include this in all protected routes:
+```
 
-makefile
-Copy
-Edit
+Use this token in the `Authorization` header for all protected routes:
+
+```
 Authorization: Bearer your-jwt-token
-Protected Inspection APIs
-Create Inspection - POST /inspection
-json
-Copy
-Edit
+```
+
+---
+
+## Inspection APIs (Protected)
+
+### Create Inspection
+
+**POST** `/inspection`
+
+```json
 {
   "vehicle_number": "DL01AB1234",
   "damage_report": "Broken headlight",
   "image_url": "https://example.com/image.jpg"
 }
-Image URL must end in .jpg, .jpeg, or .png
+```
 
-Get Inspection by ID - GET /inspection/<id>
+> Note: The `image_url` must end in `.jpg`, `.jpeg`, or `.png`.
+
+---
+
+### Get Inspection by ID
+
+**GET** `/inspection/<id>`
+
 Returns inspection details if owned by the logged-in user.
 
-Update Inspection Status - PATCH /inspection/<id>
-json
-Copy
-Edit
+---
+
+### Update Inspection Status
+
+**PATCH** `/inspection/<id>`
+
+```json
 {
   "status": "reviewed"
 }
+```
+
 Allowed statuses:
+- pending
+- reviewed
+- completed
 
-pending
+---
 
-reviewed
+### Filter Inspections by Status
 
-completed
+**GET** `/inspection?status=pending`
 
-Filter Inspections by Status - GET /inspection?status=pending
-Returns all inspections for the user filtered by status.
-Omitting the status param returns all.
+Returns all inspections for the logged-in user filtered by status.  
+Omitting the `status` parameter returns all inspections.
 
-Logging
+---
+
+## Logging
+
 All API requests and errors are logged in:
 
-bash
-Copy
-Edit
+```
 app/logs/api.log
-Includes timestamps and user context.
+```
 
+Includes timestamps and user context for better debugging and auditability.
